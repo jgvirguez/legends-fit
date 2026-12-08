@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #ffffff;
+  --color-primary: #ffffff;
+  --color-on-primary: #0a0a0a;
+  --color-primary-container: #ffffff;
+  --color-on-primary-container: #0a0a0a;
+  --color-secondary: #d4d4d8;
+  --color-on-secondary: #0a0a0a;
+
+  --color-background: #0a0a0a;
+  --color-on-background: #f4f4f5;
+  --color-surface: #0a0a0a;
+  --color-surface-container-lowest: #050505;
+  --color-surface-container-low: #0a0a0a;
+  --color-surface-container: #141414;
+  --color-surface-container-high: #1f1f23;
+  --color-surface-container-highest: #2e2e32;
+  --color-on-surface: #f4f4f5;
+  --color-on-surface-variant: #a1a1aa;
+  --color-outline: #2e2e32;
+  --color-outline-variant: #2e2e32;
+
+  --font-display: "Antonio", sans-serif;
+  --font-headline: "Antonio", sans-serif;
+  --font-title: "Antonio", sans-serif;
+  --font-body: "Space Grotesk", sans-serif;
+  --font-label: "Space Grotesk", sans-serif;
+  --font-script: "Permanent Marker", cursive;
+  --font-mono: "Source Code Pro", monospace;
+}
+
+@layer utilities {
+  .phive-title-1 {
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 15vw, 18rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .phive-title-2 {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 13vw, 15rem);
+    line-height: 0.87;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .phive-title-3 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8.4vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .phive-title-4 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5.5vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .phive-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.2vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .phive-script {
+    font-family: var(--font-script);
+    line-height: 0.85;
+  }
+}
+
+@keyframes kineticMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes kineticMarqueeReverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.kinetic-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: kineticMarquee 26s linear infinite;
+}
+
+.kinetic-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: kineticMarqueeReverse 30s linear infinite;
+}
+
+.kinetic-marquee-track:hover,
+.kinetic-marquee-track-reverse:hover {
+  animation-play-state: paused;
+}
+
+/* Custom thin metallic steel scrollbar for drawers */
+.phive-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.phive-scroll::-webkit-scrollbar-track {
+  background: #141414;
+}
+
+.phive-scroll::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-marquee-track,
+  .kinetic-marquee-track-reverse {
+    animation: none;
+  }
+}
