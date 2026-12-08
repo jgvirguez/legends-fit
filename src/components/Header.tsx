@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Calendar } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CLUB_AUDIO, CLUB_ZONES } from '../data/clubData';
+import { CLUB_ZONES } from '../data/clubData';
 import { SafeImage } from './SafeImage';
 
 export type PageView = 'home' | 'schedule';
@@ -24,14 +24,6 @@ export function Header({
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [submenu, setSubmenu] = useState<'main' | 'zones'>('main');
-  const [soundOn, setSoundOn] = useState(false);
-  const audioRef = useRef<HTMLAudioElement>(null);
-
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = 0.55;
-    }
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) {
@@ -47,31 +39,6 @@ export function Header({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  const toggleSound = () => {
-    const audio = audioRef.current;
-    if (!soundOn) {
-      setMenuOpen(false);
-      if (audio) {
-        audio.play().catch(() => {});
-      }
-      setSoundOn(true);
-    } else {
-      if (audio) {
-        audio.pause();
-      }
-      setSoundOn(false);
-    }
-  };
-
-  const stopSound = () => {
-    audioRef.current?.pause();
-    setSoundOn(false);
-  };
-
-  const toggleMenu = () => {
-    setMenuOpen((prev) => !prev);
-  };
 
   const handleLink = (action: () => void) => {
     setMenuOpen(false);
@@ -242,28 +209,6 @@ export function Header({
           )}
         </AnimatePresence>
 
-        <audio ref={audioRef} src={CLUB_AUDIO.themeSong} loop preload="auto" />
-
-        {/* Sleek Monochrome Now Playing Bar: Warriors — Imagine Dragons */}
-        {soundOn && !menuOpen && (
-          <div className="mb-1.5 bg-[#0a0a0a] text-[#f4f4f5] border border-[#2e2e32] px-3.5 py-2 flex items-center justify-between gap-2 shadow-xl">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ffffff] animate-pulse shrink-0" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#f4f4f5] truncate">
-                WARRIORS · IMAGINE DRAGONS
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={stopSound}
-              aria-label="Detener Warriors"
-              className="w-6 h-6 flex items-center justify-center text-[#d4d4d8] hover:text-[#ffffff] hover:bg-[#2e2e32] transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
         {/* Bottom Floating Dock Bar (52px height, 0px radius) */}
         <div
           className={`h-[52px] px-4 flex items-center justify-between border transition-colors duration-300 shadow-xl ${
@@ -275,7 +220,7 @@ export function Header({
           {/* Left: Hamburger / Close */}
           <button
             type="button"
-            onClick={toggleMenu}
+            onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={menuOpen}
             className="w-9 h-9 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
@@ -301,29 +246,14 @@ export function Header({
             LEGENDS
           </button>
 
-          {/* Right: Sound / Equalizer Button */}
+          {/* Right: Quick Schedule Button */}
           <button
             type="button"
-            onClick={toggleSound}
-            aria-label={
-              soundOn
-                ? 'Detener Warriors — Imagine Dragons'
-                : 'Reproducir Warriors — Imagine Dragons'
-            }
-            className="w-9 h-9 flex items-center justify-center gap-[3px] cursor-pointer"
+            onClick={() => handleLink(onNavigateSchedule)}
+            aria-label="Ver horarios de clases"
+            className="w-9 h-9 flex items-center justify-center cursor-pointer opacity-85 hover:opacity-100 transition-opacity"
           >
-            {[0.45, 0.9, 0.6, 0.8].map((h, idx) => (
-              <span
-                key={idx}
-                className={`w-[2px] transition-all duration-300 ${
-                  isDarkDock ? 'bg-[#ffffff]' : 'bg-[#0a0a0a]'
-                } ${soundOn ? 'animate-pulse' : ''}`}
-                style={{
-                  height: soundOn ? `${Math.round(h * 18)}px` : '6px',
-                  animationDelay: `${idx * 120}ms`,
-                }}
-              />
-            ))}
+            <Calendar className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>

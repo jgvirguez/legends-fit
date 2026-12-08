@@ -8,6 +8,7 @@ interface FooterProps {
   activePage: PageView;
   onNavigateHome: (sectionId?: string) => void;
   onNavigateSchedule: () => void;
+  onOpenPrivacy: () => void;
 }
 
 const SOCIAL_CIRCLES = [
@@ -44,6 +45,7 @@ const SOCIAL_CIRCLES = [
 export function Footer({
   onNavigateHome,
   onNavigateSchedule,
+  onOpenPrivacy,
 }: FooterProps) {
   const footerRef = useRef<HTMLElement>(null);
   const { scrollYProgress: footerRaw } = useScroll({
@@ -72,7 +74,7 @@ export function Footer({
               key={social.code}
               href={social.href}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label={`Legends Fit en ${social.label}`}
               style={{ y: idx % 2 === 0 ? evenY : oddY }}
               className={`group relative w-40 h-40 sm:w-56 sm:h-56 xl:w-72 xl:h-72 rounded-full overflow-hidden border border-[#0a0a0a]/20 bg-[#0a0a0a] transition-transform duration-500 hover:scale-[1.03] ${social.offsetClass}`}
@@ -123,7 +125,7 @@ export function Footer({
             <a
               href={buildWhatsAppUrl('Hola Legends Fit, necesito información sobre privacidad y membresías.')}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="hover:underline underline-offset-4"
             >
               CONCIERGE WHATSAPP
@@ -131,7 +133,13 @@ export function Footer({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[#0a0a0a]/75">
-            <span>PRIVACIDAD & REGLAMENTO</span>
+            <button
+              type="button"
+              onClick={onOpenPrivacy}
+              className="hover:underline underline-offset-4 cursor-pointer"
+            >
+              PRIVACIDAD & REGLAMENTO
+            </button>
             <span className="hidden sm:inline">·</span>
             <span>LEGENDS FIT © 2026</span>
           </div>

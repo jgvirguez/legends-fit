@@ -3,6 +3,7 @@ import { MotionConfig, motion, useScroll, useSpring } from 'motion/react';
 import { Footer } from './components/Footer';
 import { type DockTheme, Header, type PageView } from './components/Header';
 import { HomePage } from './components/HomePage';
+import { PrivacyModal } from './components/PrivacyModal';
 import { SchedulePage } from './components/SchedulePage';
 import { VisitModal } from './components/VisitModal';
 
@@ -18,6 +19,7 @@ export default function App() {
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [visitModalPlan, setVisitModalPlan] = useState('Black Legend');
+  const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -95,6 +97,7 @@ export default function App() {
           activePage={activePage}
           onNavigateHome={handleNavigateHome}
           onNavigateSchedule={handleNavigateSchedule}
+          onOpenPrivacy={() => setPrivacyModalOpen(true)}
         />
 
         <Header
@@ -109,6 +112,12 @@ export default function App() {
           isOpen={visitModalOpen}
           initialPlan={visitModalPlan}
           onClose={() => setVisitModalOpen(false)}
+          onOpenPrivacy={() => setPrivacyModalOpen(true)}
+        />
+
+        <PrivacyModal
+          isOpen={privacyModalOpen}
+          onClose={() => setPrivacyModalOpen(false)}
         />
       </div>
     </MotionConfig>

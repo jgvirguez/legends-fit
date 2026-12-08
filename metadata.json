@@ -1,8 +1,0 @@
-{
-  "name": "LEGENDS FIT",
-  "description": "El estándar de los gimnasios VIP — Entrena sin esperas en un santuario de acero moleteado, iluminación arquitectónica y equipamiento calibrado a medida.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

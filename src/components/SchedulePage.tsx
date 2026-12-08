@@ -155,7 +155,7 @@ export function SchedulePage({ onNavigateToVisit }: SchedulePageProps) {
                   `Hola Legends Fit, quiero confirmar mi reserva para ${latestReserved.title} el ${latestReserved.day} a las ${latestReserved.time}.`
                 )}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-[#ffffff] text-[#0a0a0a] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] hover:bg-[#d4d4d8]"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
