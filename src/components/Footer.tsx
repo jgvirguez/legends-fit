@@ -130,9 +130,9 @@ export function Footer({
             </a>
           </div>
 
-          <div className="flex items-center gap-4 text-[#0a0a0a]/75">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[#0a0a0a]/75">
             <span>PRIVACIDAD & REGLAMENTO</span>
-            <span>·</span>
+            <span className="hidden sm:inline">·</span>
             <span>LEGENDS FIT © 2026</span>
           </div>
         </div>

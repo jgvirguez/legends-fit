@@ -212,19 +212,19 @@ export function SchedulePage({ onNavigateToVisit }: SchedulePageProps) {
                     <h2 className="font-display text-2xl sm:text-3xl uppercase text-[#f4f4f5]">
                       {session.title}
                     </h2>
-                    <div className="flex flex-wrap items-center gap-4 text-xs uppercase tracking-wider text-[#f4f4f5]/70">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-wider text-[#f4f4f5]/70">
                       <span className="inline-flex items-center gap-1.5">
                         <User className="w-3.5 h-3.5 text-[#ffffff]" />
                         {session.coach}
                       </span>
-                      <span>·</span>
+                      <span className="hidden sm:inline">·</span>
                       <span>{session.location}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between md:justify-end gap-5">
-                  <div className="text-right">
+                  <div className="text-left md:text-right">
                     <span className="block font-mono text-xs text-[#ffffff]">
                       {remaining} CUPOS
                     </span>

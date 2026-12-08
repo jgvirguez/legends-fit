@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
-  Bike,
   Check,
   ChevronDown,
   Dumbbell,
   Flame,
   Gauge,
+  Play,
   QrCode,
-  ShieldCheck,
+  Smartphone,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -263,6 +263,19 @@ export function HomePage({
 }: HomePageProps) {
   const [activeZoneIdx, setActiveZoneIdx] = useState(0);
   const [billingMode, setBillingMode] = useState<BillingMode>('monthly');
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 768px)').matches
+      : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = () => setIsDesktop(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // 1. Hero scroll-scrubbed Logo Reveal choreography
   const heroRef = useRef<HTMLElement>(null);
@@ -486,9 +499,9 @@ export function HomePage({
         id="inicio"
         ref={heroRef}
         data-dock-theme="light"
-        className="relative h-[240vh] w-full bg-[#0a0a0a]"
+        className="relative h-[180vh] md:h-[240vh] w-full bg-[#0a0a0a]"
       >
-        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#0a0a0a] flex items-center justify-center">
+        <div className="sticky top-0 h-[100dvh] md:h-screen w-full overflow-hidden bg-[#0a0a0a] flex items-center justify-center">
           <motion.div
             style={{ scale: heroVideoScale }}
             className="absolute inset-0 w-full h-full"
@@ -500,7 +513,7 @@ export function HomePage({
               playsInline
               preload="auto"
               aria-label="Revelación del logo Legends Fit"
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-contain md:object-cover object-center"
             />
           </motion.div>
 
@@ -744,8 +757,8 @@ export function HomePage({
                   key={item}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.45, delay: Math.min(idx * 0.05, 0.2) }}
                   className="px-5 py-6 flex flex-col justify-between gap-4 hover:bg-[#141414] transition-colors"
                 >
                   <span className="text-[10px] font-mono text-[#a1a1aa]">
@@ -884,17 +897,15 @@ export function HomePage({
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.15 }}
             className="text-center"
           >
-            <div className="relative inline-block">
-              <span className="phive-script text-4xl text-[#71717a] absolute -top-6 left-0 -rotate-6">
-                NO PARES
-              </span>
-              <h2 className="phive-title-1 text-[#0a0a0a] leading-[0.84]">
-                ROMPE
-              </h2>
-            </div>
+            <span className="inline-block whitespace-nowrap phive-script text-3xl text-[#71717a] -rotate-3 mb-2">
+              NO PARES
+            </span>
+            <h2 className="phive-title-1 text-[#0a0a0a] leading-[0.84]">
+              ROMPE
+            </h2>
             <h2 className="phive-title-2 text-[#0a0a0a] leading-[0.84] mt-1">
               TUS LÍMITES
             </h2>
@@ -906,17 +917,15 @@ export function HomePage({
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.15 }}
             className="text-center"
           >
-            <div className="relative inline-block">
-              <span className="phive-script text-4xl text-[#71717a] absolute -top-6 right-0 rotate-3">
-                DISCIPLINA
-              </span>
-              <h2 className="phive-title-1 text-[#0a0a0a] leading-[0.84]">
-                ENTRENA
-              </h2>
-            </div>
+            <span className="inline-block whitespace-nowrap phive-script text-3xl text-[#71717a] rotate-2 mb-2">
+              DISCIPLINA
+            </span>
+            <h2 className="phive-title-1 text-[#0a0a0a] leading-[0.84]">
+              ENTRENA
+            </h2>
             <h2 className="phive-title-2 text-[#0a0a0a] leading-[0.84] mt-1">
               SIN EXCUSAS
             </h2>
@@ -972,7 +981,7 @@ export function HomePage({
         id="clases"
         ref={classesRef}
         data-dock-theme="light"
-        className="relative bg-[#0a0a0a] text-[#f4f4f5] py-24 sm:py-32"
+        className="relative bg-[#0a0a0a] text-[#f4f4f5] py-16 sm:py-28"
       >
         {/* Looping Background Video Layer */}
         <div
@@ -1021,8 +1030,8 @@ export function HomePage({
               return (
                 <motion.div
                   key={cls.id}
-                  style={{ y: parallaxY }}
-                  className={`flex ${
+                  style={isDesktop ? { y: parallaxY } : undefined}
+                  className={`flex justify-center ${
                     cls.align === 'left'
                       ? 'md:justify-start'
                       : 'md:justify-end md:mt-24'
@@ -1032,7 +1041,7 @@ export function HomePage({
                     type="button"
                     initial={{ opacity: 0, scale: 0.94 }}
                     whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, amount: 0.25 }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{ duration: 0.5 }}
                     onClick={onNavigateSchedule}
                     className="group relative w-full max-w-[330px] aspect-[5/8] overflow-hidden border border-[#2e2e32] bg-[#141414] text-left cursor-pointer"
@@ -1121,7 +1130,7 @@ export function HomePage({
                   onClick={() => onOpenVisitModal('Black Legend')}
                   className="bg-[#f4f4f5] text-[#0a0a0a] px-6 py-3 flex items-center gap-3 hover:bg-[#d4d4d8] transition-colors cursor-pointer"
                 >
-                  <ShieldCheck className="w-5 h-5" />
+                  <Smartphone className="w-5 h-5" />
                   <div className="text-left leading-tight">
                     <span className="block text-[9px] uppercase tracking-wider font-bold">
                       DISPONIBLE EN
@@ -1137,7 +1146,7 @@ export function HomePage({
                   onClick={() => onOpenVisitModal('Black Legend')}
                   className="bg-[#f4f4f5] text-[#0a0a0a] px-6 py-3 flex items-center gap-3 hover:bg-[#d4d4d8] transition-colors cursor-pointer"
                 >
-                  <Bike className="w-5 h-5" />
+                  <Play className="w-5 h-5 fill-current" />
                   <div className="text-left leading-tight">
                     <span className="block text-[9px] uppercase tracking-wider font-bold">
                       DISPONIBLE EN
@@ -1151,18 +1160,18 @@ export function HomePage({
             </motion.div>
 
             {/* Right Column: Scroll-Tilted Dark iPhone + Counter-Rotating Steel Cord */}
-            <div className="lg:col-span-6 flex justify-center relative">
+            <div className="lg:col-span-6 flex justify-center relative mt-6 lg:mt-0">
               <div className="relative w-full max-w-[360px] flex flex-col items-center">
                 {/* Counter-rotating Taut Diagonal Steel Cord */}
                 <motion.div
-                  style={{ rotate: cordRotate }}
+                  style={isDesktop ? { rotate: cordRotate } : { rotate: -10 }}
                   aria-hidden="true"
-                  className="absolute -inset-6 border-t-2 border-b-2 border-[#d4d4d8]/75 pointer-events-none"
+                  className="absolute inset-x-2 inset-y-6 border-t-2 border-b-2 border-[#d4d4d8]/75 pointer-events-none"
                 />
 
                 {/* iPhone Frame */}
                 <motion.div
-                  style={{ y: phoneY, rotate: phoneRotate }}
+                  style={isDesktop ? { y: phoneY, rotate: phoneRotate } : undefined}
                   className="relative z-10 w-[265px] rounded-[36px] border-[6px] border-[#2e2e32] bg-[#050505] p-4 shadow-[0_30px_80px_rgba(0,0,0,0.85)]"
                 >
                   <div className="w-20 h-4 bg-[#0a0a0a] rounded-full mx-auto mb-4 border border-[#2e2e32]" />
@@ -1461,25 +1470,27 @@ export function HomePage({
             <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45 }}
-              className="relative w-full bg-[#0a0a0a] text-[#ffffff] rounded-[36px] px-6 py-14 text-center shadow-2xl border border-[#2e2e32]"
+              className="relative w-full bg-[#0a0a0a] text-[#ffffff] rounded-[36px] px-6 py-10 text-center shadow-2xl border border-[#2e2e32]"
             >
-              <motion.span
-                initial={{ opacity: 0, scale: 1.25, rotate: -14 }}
-                whileInView={{ opacity: 1, scale: 1, rotate: -6 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.45, delay: 0.45 }}
-                className="phive-script text-3xl text-white absolute top-5 right-6 inline-block"
-              >
-                SÍGUENOS
-              </motion.span>
+              <div className="flex justify-end mb-3">
+                <motion.span
+                  initial={{ opacity: 0, scale: 1.15, rotate: -12 }}
+                  whileInView={{ opacity: 1, scale: 1, rotate: -6 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: 0.3 }}
+                  className="phive-script text-2xl text-white inline-block"
+                >
+                  SÍGUENOS
+                </motion.span>
+              </div>
 
               <div className="flex flex-col items-center leading-[0.86]">
                 <motion.span
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
+                  viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.4, delay: 0.05 }}
                   className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#a1a1aa] mb-4"
                 >
