@@ -25,6 +25,10 @@ export const CLUB_VIDEOS = {
   scrollShowcase: `${BASE}videos/legends-scroll.mp4`,
 } as const;
 
+export const CLUB_AUDIO = {
+  themeSong: `${BASE}audio/warriors.mp3`,
+} as const;
+
 export interface PillarItem {
   key: PillarKey;
   title: string;
