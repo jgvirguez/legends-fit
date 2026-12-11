@@ -81,6 +81,36 @@
     font-family: var(--font-script);
     line-height: 0.85;
   }
+
+  .ss-link-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .ss-link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    height: 1px;
+    width: 0;
+    background-color: currentColor;
+    transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .ss-link-underline::after,
+  .ss-link-underline:hover::after {
+    width: 100%;
+  }
+
+  .ss-luxury-glide {
+    transition: transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ss-accordion-grid {
+    display: grid;
+    transition: grid-template-rows 300ms ease-out;
+  }
 }
 
 @keyframes kineticMarquee {

@@ -99,26 +99,40 @@ export function Header({
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
-                  {/* Primary Navigation Links */}
+                  {/* Primary Navigation Links with Masked Slide-Up & Underline Cue */}
                   <button
                     type="button"
                     onClick={() => handleLink(() => onNavigateHome('inicio'))}
-                    className={`w-full px-4 py-3.5 border-b border-[#2e2e32] text-left text-xs font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                    className={`group w-full px-4 py-3.5 border-b border-[#2e2e32] text-left text-xs font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer overflow-hidden ${
                       activePage === 'home'
                         ? 'text-[#f4f4f5]/45 hover:text-[#ffffff]'
                         : 'text-[#f4f4f5] hover:text-[#ffffff]'
                     }`}
                   >
-                    INICIO
+                    <motion.span
+                      initial={{ y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{ duration: 0.32, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+                      className="ss-link-underline"
+                    >
+                      INICIO
+                    </motion.span>
                   </button>
 
                   <div className="flex items-stretch border-b border-[#2e2e32]">
                     <button
                       type="button"
                       onClick={() => handleLink(() => onNavigateHome('clubes'))}
-                      className="flex-1 px-4 py-3.5 text-left text-xs font-bold tracking-[0.16em] uppercase text-[#f4f4f5] hover:text-[#ffffff] transition-colors cursor-pointer"
+                      className="group flex-1 px-4 py-3.5 text-left text-xs font-bold tracking-[0.16em] uppercase text-[#f4f4f5] hover:text-[#ffffff] transition-colors cursor-pointer overflow-hidden"
                     >
-                      ZONAS & CLUB
+                      <motion.span
+                        initial={{ y: '100%', opacity: 0 }}
+                        animate={{ y: '0%', opacity: 1 }}
+                        transition={{ duration: 0.32, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                        className="ss-link-underline"
+                      >
+                        ZONAS & CLUB
+                      </motion.span>
                     </button>
                     <button
                       type="button"
@@ -133,29 +147,50 @@ export function Header({
                   <button
                     type="button"
                     onClick={() => handleLink(() => onNavigateHome('clases'))}
-                    className="w-full px-4 py-3.5 border-b border-[#2e2e32] text-left text-xs font-bold tracking-[0.16em] uppercase text-[#f4f4f5] hover:text-[#ffffff] transition-colors cursor-pointer"
+                    className="group w-full px-4 py-3.5 border-b border-[#2e2e32] text-left text-xs font-bold tracking-[0.16em] uppercase text-[#f4f4f5] hover:text-[#ffffff] transition-colors cursor-pointer overflow-hidden"
                   >
-                    CLASES
+                    <motion.span
+                      initial={{ y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{ duration: 0.32, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                      className="ss-link-underline"
+                    >
+                      CLASES
+                    </motion.span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleLink(() => onNavigateHome('app-legends'))}
-                    className="w-full px-4 py-3.5 border-b border-[#2e2e32] text-left text-xs font-bold tracking-[0.16em] uppercase text-[#f4f4f5] hover:text-[#ffffff] transition-colors cursor-pointer"
+                    className="group w-full px-4 py-3.5 border-b border-[#2e2e32] text-left text-xs font-bold tracking-[0.16em] uppercase text-[#f4f4f5] hover:text-[#ffffff] transition-colors cursor-pointer overflow-hidden"
                   >
-                    APP & MEMBRESÍAS
+                    <motion.span
+                      initial={{ y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{ duration: 0.32, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="ss-link-underline"
+                    >
+                      APP & MEMBRESÍAS
+                    </motion.span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleLink(onNavigateSchedule)}
-                    className={`w-full px-4 py-3.5 text-left text-xs font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer flex items-center justify-between ${
+                    className={`group w-full px-4 py-3.5 text-left text-xs font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer flex items-center justify-between overflow-hidden ${
                       activePage === 'schedule'
                         ? 'text-[#ffffff] bg-[#141414]'
                         : 'text-[#f4f4f5] hover:text-[#ffffff]'
                     }`}
                   >
-                    <span>HORARIOS</span>
+                    <motion.span
+                      initial={{ y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{ duration: 0.32, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      className="ss-link-underline"
+                    >
+                      HORARIOS
+                    </motion.span>
                     <span className="text-[10px] font-mono text-[#d4d4d8]">RESERVAR</span>
                   </button>
                 </div>

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  ArrowRight,
   Check,
   ChevronDown,
   Dumbbell,
   Flame,
   Gauge,
   Play,
+  Plus,
   QrCode,
   Smartphone,
   Sparkles,
@@ -27,6 +29,7 @@ import {
   MEMBERSHIP_PLANS,
 } from '../data/clubData';
 import type { DockTheme } from './Header';
+import { BlurReveal, CurtainFrame, RevealMask } from './MotionPrimitives';
 import { SafeImage } from './SafeImage';
 
 interface HomePageProps {
@@ -81,6 +84,91 @@ const SHOWCASE_CLASSES = [
     icon: Activity,
   },
 ];
+
+const CLASS_FILTERS = ['TODAS', 'POWER', 'HIIT', 'TECH', 'MOBILITY'] as const;
+type ClassFilter = (typeof CLASS_FILTERS)[number];
+
+const COMMUNITY_FILMSTRIP = [
+  {
+    id: 'fs-1',
+    label: 'ATMOSFERA VIP',
+    tag: '01 · ARQUITECTURA',
+    image: CLUB_IMAGES.heroArchitecture,
+    alt: 'Arquitectura e iluminación LED Legends Fit',
+    aspectClass: 'aspect-[4/5]',
+    offsetClass: 'md:mt-0',
+    widthClass: 'w-[72vw] sm:w-[300px] lg:w-[330px]',
+  },
+  {
+    id: 'fs-2',
+    label: 'RACKS CALIBRADOS',
+    tag: '02 · POTENCIA',
+    image: CLUB_IMAGES.olympicRacks,
+    alt: 'Racks olímpicos calibrados Legends Fit',
+    aspectClass: 'aspect-[16/10]',
+    offsetClass: 'md:mt-10',
+    widthClass: 'w-[80vw] sm:w-[380px] lg:w-[440px]',
+  },
+  {
+    id: 'fs-3',
+    label: 'ACERO PURO',
+    tag: '03 · PRECISIÓN',
+    image: CLUB_IMAGES.precisionDumbbells,
+    alt: 'Mancuernas de precisión Legends Fit',
+    aspectClass: 'aspect-[4/5]',
+    offsetClass: 'md:mt-2',
+    widthClass: 'w-[72vw] sm:w-[300px] lg:w-[330px]',
+  },
+  {
+    id: 'fs-4',
+    label: 'POTENCIA METABÓLICA',
+    tag: '04 · CARDIO',
+    image: CLUB_IMAGES.cardioTreadmill,
+    alt: 'Zona metabólica Legends Fit',
+    aspectClass: 'aspect-[16/10]',
+    offsetClass: 'md:mt-12',
+    widthClass: 'w-[80vw] sm:w-[380px] lg:w-[440px]',
+  },
+  {
+    id: 'fs-5',
+    label: 'BIOMECÁNICA DE ÉLITE',
+    tag: '05 · TÉCNICA',
+    image: CLUB_IMAGES.biomechanicsBenches,
+    alt: 'Bancos de biomecánica Legends Fit',
+    aspectClass: 'aspect-[4/5]',
+    offsetClass: 'md:mt-4',
+    widthClass: 'w-[72vw] sm:w-[300px] lg:w-[330px]',
+  },
+  {
+    id: 'fs-6',
+    label: 'HIERRO LEGENDS',
+    tag: '06 · LEGADO',
+    image: CLUB_IMAGES.steelDetail,
+    alt: 'Discos de hierro Legends Fit',
+    aspectClass: 'aspect-[16/10]',
+    offsetClass: 'md:mt-8',
+    widthClass: 'w-[80vw] sm:w-[380px] lg:w-[440px]',
+  },
+] as const;
+
+const MEMBERSHIP_FAQS = [
+  {
+    q: '¿Hay esperas en horas pico?',
+    a: 'No. Limitamos el aforo total del club y duplicamos nuestras estaciones olímpicas y mancuernas calibradas hasta 60 kg para garantizar fluidez continua de 05:30 a 23:00 hrs.',
+  },
+  {
+    q: '¿Qué incluye la evaluación biométrica InBody?',
+    a: 'Un análisis mensual de composición corporal, masa muscular segmentaria y progreso metabólico junto con ajustes personalizados de tu coach certificado.',
+  },
+  {
+    q: '¿Cómo funcionan las reservas de clases de máximo 12 atletas?',
+    a: 'Puedes pre-reservar tu lugar por día y disciplina desde la sección de Horarios o mediante Legends App, asegurando corrección técnica personalizada en grupos reducidos.',
+  },
+  {
+    q: '¿Puedo agendar una visita privada antes de unirme?',
+    a: 'Sí. Al pulsar Agendar Visita puedes elegir tu plan de interés, franja horaria y confirmar directamente con nuestro Concierge VIP por WhatsApp sin compromiso.',
+  },
+] as const;
 
 // Deterministic perimeter scatter offsets for the 6 CLUB_ZONES cards on desktop
 const SCATTER_OFFSETS = [
@@ -262,6 +350,9 @@ export function HomePage({
   onDockThemeChange,
 }: HomePageProps) {
   const [activeZoneIdx, setActiveZoneIdx] = useState(0);
+  const [activeSplit, setActiveSplit] = useState<0 | 1>(1);
+  const [classFilter, setClassFilter] = useState<ClassFilter>('TODAS');
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [billingMode, setBillingMode] = useState<BillingMode>('monthly');
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined'
@@ -324,10 +415,14 @@ export function HomePage({
   const beat2TopX = useTransform(typoProgress, [0.33, 0.42, 0.56, 0.62], [-70, 0, 0, 50]);
   const beat2BottomX = useTransform(typoProgress, [0.33, 0.42, 0.56, 0.62], [70, 0, 0, -50]);
 
-  // Beat 3 (0.62 - 1.00): Expanding dark architectural portal reveal
-  const portalScale = useTransform(typoProgress, [0.62, 0.92], [0.3, 1]);
+  // Beat 3 (0.62 - 1.00): Saints & Stars rounded clip-path unclip + inner video un-zoom
   const portalOpacity = useTransform(typoProgress, [0.62, 0.78], [0, 1]);
-  const portalRadius = useTransform(typoProgress, [0.62, 0.92], [48, 0]);
+  const portalClip = useTransform(
+    typoProgress,
+    [0.62, 0.92],
+    ['inset(14% 12% 14% 12% round 2.75rem)', 'inset(0% 0% 0% 0% round 0rem)']
+  );
+  const portalVideoScale = useTransform(typoProgress, [0.62, 0.95], [1.18, 1]);
 
   // Rotating 25KG bumper plates
   const plate1Y = useTransform(typoProgress, [0, 1], [180, -220]);
@@ -344,6 +439,15 @@ export function HomePage({
   const classesProgress = useSpring(classesRaw, SPRING_SCROLL);
   const leftCardsY = useTransform(classesProgress, [0, 1], [45, -45]);
   const rightCardsY = useTransform(classesProgress, [0, 1], [110, -80]);
+
+  // 4B. Section 3B — Horizontal scrubbed monochrome filmstrip
+  const filmstripRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: filmstripRaw } = useScroll({
+    target: filmstripRef,
+    offset: ['start end', 'end start'],
+  });
+  const filmstripProgress = useSpring(filmstripRaw, SPRING_SCROLL);
+  const filmstripX = useTransform(filmstripProgress, [0, 1], ['4%', '-26%']);
 
   // 5. Section 4 — Legends App scroll tilt & cord counter-rotation
   const appRef = useRef<HTMLElement>(null);
@@ -523,13 +627,16 @@ export function HomePage({
             className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/45 via-transparent to-[#0a0a0a]/85 pointer-events-none z-10"
           />
 
-          {/* Top Eyebrow (Fades Out on Initial Scroll) */}
+          {/* Top Eyebrow & Saints-Style Proof Stats (Fade Out on Initial Scroll) */}
           <motion.div
             style={{ opacity: heroEyebrowOpacity }}
-            className="absolute top-8 left-1/2 -translate-x-1/2 z-20 text-center px-4 w-full max-w-xl pointer-events-none"
+            className="absolute top-6 inset-x-4 sm:inset-x-8 z-20 flex flex-col sm:flex-row items-center justify-between gap-2 pointer-events-none"
           >
-            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.26em] text-[#d4d4d8] drop-shadow">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.26em] text-[#d4d4d8] drop-shadow">
               DE 05:30 A 23:00 HRS · EL ESTÁNDAR VIP
+            </span>
+            <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#a1a1aa] drop-shadow">
+              6 ZONAS VIP · MÁX. 12 ATLETAS · CERO ESPERAS
             </span>
           </motion.div>
 
@@ -558,7 +665,7 @@ export function HomePage({
             <button
               type="button"
               onClick={() => onOpenVisitModal('Black Legend')}
-              className="mt-4 inline-flex items-center justify-center rounded-full border border-white/90 bg-[#0a0a0a]/60 backdrop-blur-sm px-9 py-3.5 text-xs font-bold uppercase tracking-[0.22em] text-white hover:bg-[#ffffff] hover:text-[#0a0a0a] hover:border-[#ffffff] transition-all duration-200 cursor-pointer"
+              className="mt-4 inline-flex items-center justify-center rounded-full border border-white/90 bg-[#0a0a0a]/60 backdrop-blur-sm px-9 py-3.5 text-xs font-bold uppercase tracking-[0.22em] text-white hover:bg-[#ffffff] hover:text-[#0a0a0a] hover:border-[#ffffff] hover:scale-[1.03] transition-all duration-200 cursor-pointer"
             >
               INSCRÍBETE
             </button>
@@ -775,6 +882,151 @@ export function HomePage({
       </section>
 
       {/* =====================================================================
+          SECTION 1B: INTERACTIVE 2-COLUMN EXPANDING SPLIT (1fr 2fr <-> 2fr 1fr)
+          ===================================================================== */}
+      <section
+        id="experiencia"
+        data-dock-theme="light"
+        className="bg-[#0a0a0a] text-[#f4f4f5] border-t border-[#2e2e32] py-16 sm:py-24"
+      >
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-8 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#a1a1aa] mb-2">
+                DOS FORMAS DE DOMINAR TU ENTRENAMIENTO
+              </span>
+              <RevealMask>
+                <h2 className="phive-headline text-[#ffffff]">
+                  ELIGE TU RITMO DIARIO
+                </h2>
+              </RevealMask>
+            </div>
+            <BlurReveal className="max-w-md">
+              <p className="text-xs uppercase tracking-[0.14em] text-[#a1a1aa] leading-relaxed">
+                PASA EL CURSOR O TOCA UN BLOQUE PARA EXPANDIRLO Y DESCUBRIR LA EXPERIENCIA LEGENDS FIT.
+              </p>
+            </BlurReveal>
+          </div>
+
+          <div
+            style={
+              isDesktop
+                ? {
+                    gridTemplateColumns:
+                      activeSplit === 0 ? '2fr 1fr' : '1fr 2fr',
+                  }
+                : undefined
+            }
+            className="grid grid-cols-1 lg:h-[70vh] lg:min-h-[500px] gap-4 lg:transition-[grid-template-columns] lg:duration-500 lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          >
+            {/* Panel 0: Clases Signature */}
+            <div
+              onMouseEnter={() => setActiveSplit(0)}
+              onFocus={() => setActiveSplit(0)}
+              onClick={() => setActiveSplit(0)}
+              className={`group relative min-h-[340px] lg:min-h-0 overflow-hidden border bg-[#141414] cursor-pointer transition-colors duration-300 ${
+                activeSplit === 0 ? 'border-[#ffffff]' : 'border-[#2e2e32]'
+              }`}
+            >
+              <SafeImage
+                src={CLUB_IMAGES.olympicRacks}
+                alt="Clases Signature de fuerza olímpica Legends Fit"
+                className="w-full h-full object-cover opacity-70 ss-luxury-glide group-hover:scale-[1.04] motion-reduce:transition-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/45 to-[#0a0a0a]/25" />
+
+              <div className="absolute inset-x-6 sm:inset-x-8 bottom-7 z-10 flex flex-col items-start">
+                <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#d4d4d8]">
+                  01 · MÁX. 12 ATLETAS · COACHING EN VIVO
+                </span>
+                <h3 className="font-display text-4xl sm:text-5xl uppercase text-[#ffffff] mt-1 leading-none">
+                  CLASES SIGNATURE
+                </h3>
+                <p
+                  className={`text-xs uppercase tracking-wider text-[#d4d4d8]/90 mt-3 max-w-md transition-opacity duration-300 ${
+                    activeSplit === 0 ? 'opacity-100' : 'lg:opacity-75'
+                  }`}
+                >
+                  Fuerza olímpica, acondicionamiento metabólico e intervalos guiados por coaches certificados.
+                </p>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onNavigateSchedule();
+                  }}
+                  className="mt-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#ffffff] cursor-pointer"
+                >
+                  <span className="inline-block w-8 h-[1px] bg-[#ffffff] transition-all duration-300 group-hover:w-12" />
+                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="ss-link-underline">EXPLORAR HORARIOS</span>
+                </button>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className={`absolute bottom-0 left-0 h-[2px] bg-[#ffffff] transition-all duration-500 ${
+                  activeSplit === 0 ? 'w-full' : 'w-1/4 opacity-40'
+                }`}
+              />
+            </div>
+
+            {/* Panel 1: Open Gym Calibrado */}
+            <div
+              onMouseEnter={() => setActiveSplit(1)}
+              onFocus={() => setActiveSplit(1)}
+              onClick={() => setActiveSplit(1)}
+              className={`group relative min-h-[340px] lg:min-h-0 overflow-hidden border bg-[#141414] cursor-pointer transition-colors duration-300 ${
+                activeSplit === 1 ? 'border-[#ffffff]' : 'border-[#2e2e32]'
+              }`}
+            >
+              <SafeImage
+                src={CLUB_IMAGES.heroArchitecture}
+                alt="Open Gym Calibrado Legends Fit"
+                className="w-full h-full object-cover opacity-75 ss-luxury-glide group-hover:scale-[1.04] motion-reduce:transition-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/45 to-[#0a0a0a]/25" />
+
+              <div className="absolute inset-x-6 sm:inset-x-8 bottom-7 z-10 flex flex-col items-start">
+                <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#d4d4d8]">
+                  02 · ACERO MOLETEADO · CERO ESPERAS
+                </span>
+                <h3 className="font-display text-4xl sm:text-5xl uppercase text-[#ffffff] mt-1 leading-none">
+                  OPEN GYM CALIBRADO
+                </h3>
+                <p
+                  className={`text-xs uppercase tracking-wider text-[#d4d4d8]/90 mt-3 max-w-md transition-opacity duration-300 ${
+                    activeSplit === 1 ? 'opacity-100' : 'lg:opacity-75'
+                  }`}
+                >
+                  Estaciones duplicadas, mancuernas hasta 60 kg, iluminación arquitectónica y vestidores VIP.
+                </p>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenVisitModal('Black Legend');
+                  }}
+                  className="mt-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#ffffff] cursor-pointer"
+                >
+                  <span className="inline-block w-8 h-[1px] bg-[#ffffff] transition-all duration-300 group-hover:w-12" />
+                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="ss-link-underline">AGENDAR VISITA</span>
+                </button>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className={`absolute bottom-0 left-0 h-[2px] bg-[#ffffff] transition-all duration-500 ${
+                  activeSplit === 1 ? 'w-full' : 'w-1/4 opacity-40'
+                }`}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
           SECTION 2: PINNED KINETIC MOTIVATIONAL TYPOGRAPHY + PLATES + PORTAL
           ===================================================================== */}
       <section
@@ -847,26 +1099,30 @@ export function HomePage({
             </p>
           </motion.div>
 
-          {/* Beat 3 (0.62 - 1.00): Expanding Dark Architectural Portal Reveal */}
+          {/* Beat 3 (0.62 - 1.00): Saints & Stars clip-path unclip + video un-zoom */}
           <motion.div
             style={{
-              scale: portalScale,
               opacity: portalOpacity,
-              borderRadius: portalRadius,
+              clipPath: portalClip,
             }}
-            className="relative z-30 w-full max-w-[1520px] h-[78vh] overflow-hidden border border-[#2e2e32] bg-[#0a0a0a] shadow-2xl"
+            className="relative z-30 w-full max-w-[1520px] h-[78vh] overflow-hidden border border-[#2e2e32] bg-[#0a0a0a] shadow-2xl will-change-transform"
           >
-            <video
-              src={CLUB_VIDEOS.scrollShowcase}
-              poster={CLUB_IMAGES.precisionDumbbells}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              aria-label="Video showcase de entrenamiento Legends Fit"
-              className="w-full h-full object-cover object-center opacity-85"
-            />
+            <motion.div
+              style={{ scale: portalVideoScale }}
+              className="w-full h-full will-change-transform"
+            >
+              <video
+                src={CLUB_VIDEOS.scrollShowcase}
+                poster={CLUB_IMAGES.precisionDumbbells}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="Video showcase de entrenamiento Legends Fit"
+                className="w-full h-full object-cover object-center opacity-85"
+              />
+            </motion.div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/35 to-[#0a0a0a]/45" />
 
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
@@ -1004,26 +1260,55 @@ export function HomePage({
         </div>
 
         <div className="max-w-[1500px] mx-auto px-4 sm:px-8 relative z-10">
-          {/* Center Sticky Title */}
-          <div className="lg:sticky lg:top-28 z-10 text-center max-w-2xl mx-auto mb-16 lg:mb-0 pointer-events-none">
-            <h2 className="phive-title-2 text-[#ffffff]">CLASES</h2>
-            <p className="mt-4 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-[#d4d4d8] leading-relaxed max-w-lg mx-auto">
-              EL SUDOR DE HOY ES LA FUERZA DE MAÑANA. GRUPOS PRIVADOS DE MÁXIMO 12 ATLETAS.
-            </p>
-            <div className="mt-6 pointer-events-auto">
+          {/* Center Sticky Title + Frosted Segmented Filter Pill */}
+          <div className="lg:sticky lg:top-24 z-10 text-center max-w-2xl mx-auto mb-14 lg:mb-0 pointer-events-none">
+            <RevealMask>
+              <h2 className="phive-title-2 text-[#ffffff]">CLASES</h2>
+            </RevealMask>
+            <BlurReveal>
+              <p className="mt-4 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-[#d4d4d8] leading-relaxed max-w-lg mx-auto">
+                EL SUDOR DE HOY ES LA FUERZA DE MAÑANA. GRUPOS PRIVADOS DE MÁXIMO 12 ATLETAS.
+              </p>
+            </BlurReveal>
+
+            {/* Frosted Glass Filter Pills (Saints & Stars Concept Bar) */}
+            <div className="mt-6 pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 p-1.5">
+              {CLASS_FILTERS.map((filter) => {
+                const active = classFilter === filter;
+                return (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setClassFilter(filter)}
+                    className={`rounded-full px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#ffffff] text-[#0a0a0a]'
+                        : 'text-[#f4f4f5]/80 hover:text-[#ffffff]'
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 pointer-events-auto">
               <button
                 type="button"
                 onClick={onNavigateSchedule}
-                className="rounded-full border border-[#ffffff] text-[#ffffff] px-8 py-3 text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#ffffff] hover:text-[#0a0a0a] transition-colors cursor-pointer"
+                className="rounded-full border border-[#ffffff] text-[#ffffff] px-8 py-3 text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#ffffff] hover:text-[#0a0a0a] hover:scale-[1.03] transition-all duration-200 cursor-pointer"
               >
                 EXPLORAR HORARIOS Y RESERVAR
               </button>
             </div>
           </div>
 
-          {/* 4 Tall Portrait Cards with Differential Scroll Parallax */}
+          {/* Tall Portrait Cards with Double-Inverse Curtain Reveal & 1200ms Hover Glide */}
           <div className="relative z-20 grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-y-24 lg:mt-16">
-            {SHOWCASE_CLASSES.map((cls) => {
+            {(classFilter === 'TODAS'
+              ? SHOWCASE_CLASSES
+              : SHOWCASE_CLASSES.filter((c) => c.badge === classFilter)
+            ).map((cls) => {
               const Icon = cls.icon;
               const parallaxY =
                 cls.align === 'left' ? leftCardsY : rightCardsY;
@@ -1037,21 +1322,19 @@ export function HomePage({
                       : 'md:justify-end md:mt-24'
                   }`}
                 >
-                  <motion.button
+                  <button
                     type="button"
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, amount: 0.05 }}
-                    transition={{ duration: 0.5 }}
                     onClick={onNavigateSchedule}
                     className="group relative w-full max-w-[330px] aspect-[5/8] overflow-hidden border border-[#2e2e32] bg-[#141414] text-left cursor-pointer"
                   >
-                    <SafeImage
-                      src={cls.image}
-                      alt={cls.title}
-                      className="w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-95 transition-all duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/25 to-transparent" />
+                    <CurtainFrame className="w-full h-full">
+                      <SafeImage
+                        src={cls.image}
+                        alt={cls.title}
+                        className="w-full h-full object-cover opacity-80 ss-luxury-glide group-hover:scale-[1.04] group-hover:opacity-95 motion-reduce:transition-none"
+                      />
+                    </CurtainFrame>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/25 to-transparent pointer-events-none" />
 
                     {/* Top Motivational Kicker */}
                     <span className="absolute top-4 left-4 right-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4d4d8]">
@@ -1070,11 +1353,121 @@ export function HomePage({
                     <span className="absolute bottom-5 right-5 rounded-full border border-[#f4f4f5]/70 bg-[#0a0a0a]/80 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#ffffff] group-hover:bg-[#ffffff] group-hover:text-[#0a0a0a] group-hover:border-[#ffffff] transition-colors">
                       {cls.badge}
                     </span>
-                  </motion.button>
+                  </button>
                 </motion.div>
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 3B: HORIZONTAL SCROLL-SCRUBBED MONOCHROME FILMSTRIP (#comunidad)
+          ===================================================================== */}
+      <section
+        id="comunidad"
+        ref={filmstripRef}
+        data-dock-theme="light"
+        className="bg-[#0a0a0a] text-[#f4f4f5] border-t border-[#2e2e32] py-20 sm:py-28 overflow-x-clip"
+      >
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-8 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#a1a1aa] mb-2">
+              COMUNIDAD & ARQUITECTURA
+            </span>
+            <RevealMask>
+              <h2 className="phive-headline text-[#ffffff]">
+                PERTENECE AL ESTÁNDAR LEGENDS
+              </h2>
+            </RevealMask>
+          </div>
+          <BlurReveal className="max-w-md">
+            <p className="text-xs uppercase tracking-[0.14em] text-[#a1a1aa] leading-relaxed">
+              ENTRENAMIENTO DE ÉLITE, RECUPERACIÓN Y UNA COMUNIDAD SIN DISTRACCIONES.
+            </p>
+          </BlurReveal>
+        </div>
+
+        {/* Desktop Scrubbed Horizontal Filmstrip */}
+        <div className="hidden md:block overflow-hidden">
+          <motion.div
+            style={{ x: filmstripX }}
+            className="flex items-start gap-6 px-8 w-max will-change-transform"
+          >
+            {COMMUNITY_FILMSTRIP.map((item, idx) => (
+              <div
+                key={item.id}
+                className={`group shrink-0 ${item.widthClass} ${item.offsetClass}`}
+              >
+                <div
+                  className={`relative ${item.aspectClass} overflow-hidden rounded-2xl border border-[#2e2e32] bg-[#141414]`}
+                >
+                  <SafeImage
+                    src={item.image}
+                    alt={item.alt}
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 ss-luxury-glide group-hover:scale-[1.04] motion-reduce:transition-none"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/90 via-transparent to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-[#d4d4d8]">
+                      {item.tag}
+                    </span>
+                    <span className="block font-display text-2xl uppercase text-[#ffffff] leading-none mt-1">
+                      {item.label}
+                    </span>
+                    {/* Segmented story progress bars */}
+                    <div className="mt-3 grid grid-cols-3 gap-1.5">
+                      {[0, 1, 2].map((seg) => (
+                        <span
+                          key={seg}
+                          className={`h-[2px] ${
+                            seg <= idx % 3 ? 'bg-[#ffffff]' : 'bg-[#ffffff]/25'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+
+        {/* Mobile Horizontal Snap Carousel (Zero Page Horizontal Overflow) */}
+        <div className="md:hidden flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 pb-4 phive-scroll">
+          {COMMUNITY_FILMSTRIP.map((item, idx) => (
+            <div
+              key={item.id}
+              className="group shrink-0 w-[78vw] snap-center"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#2e2e32] bg-[#141414]">
+                <SafeImage
+                  src={item.image}
+                  alt={item.alt}
+                  className="w-full h-full object-cover grayscale"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/90 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <span className="block text-[9px] font-mono uppercase tracking-[0.2em] text-[#d4d4d8]">
+                    {item.tag}
+                  </span>
+                  <span className="block font-display text-2xl uppercase text-[#ffffff] leading-none mt-1">
+                    {item.label}
+                  </span>
+                  <div className="mt-3 grid grid-cols-3 gap-1.5">
+                    {[0, 1, 2].map((seg) => (
+                      <span
+                        key={seg}
+                        className={`h-[2px] ${
+                          seg <= idx % 3 ? 'bg-[#ffffff]' : 'bg-[#ffffff]/25'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -1118,10 +1511,14 @@ export function HomePage({
               <span className="inline-block text-[10px] font-bold uppercase tracking-[0.22em] text-[#a1a1aa]">
                 ECOSISTEMA DIGITAL VIP
               </span>
-              <h2 className="phive-title-2 text-[#ffffff]">LEGENDS APP</h2>
-              <p className="text-sm sm:text-base uppercase tracking-[0.12em] text-[#f4f4f5]/80 leading-relaxed max-w-lg">
-                RESERVA TUS CLASES EN SEGUNDOS, ACCEDE A TU EVALUACIÓN BIOMÉTRICA INBODY, CONTROLA TUS PASES DE INVITADO VIP Y MUCHO MÁS.
-              </p>
+              <RevealMask>
+                <h2 className="phive-title-2 text-[#ffffff]">LEGENDS APP</h2>
+              </RevealMask>
+              <BlurReveal>
+                <p className="text-sm sm:text-base uppercase tracking-[0.12em] text-[#f4f4f5]/80 leading-relaxed max-w-lg">
+                  RESERVA TUS CLASES EN SEGUNDOS, ACCEDE A TU EVALUACIÓN BIOMÉTRICA INBODY, CONTROLA TUS PASES DE INVITADO VIP Y MUCHO MÁS.
+                </p>
+              </BlurReveal>
 
               {/* Light Metallic Store Badges */}
               <div className="flex flex-wrap gap-4 pt-2">
@@ -1244,9 +1641,11 @@ export function HomePage({
                 <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#a1a1aa]">
                   ACCESO LIMITADO POR CAPACIDAD
                 </span>
-                <h3 className="phive-headline text-[#f4f4f5] mt-1">
-                  MEMBRESÍAS VIP LEGENDS
-                </h3>
+                <RevealMask>
+                  <h3 className="phive-headline text-[#f4f4f5] mt-1">
+                    MEMBRESÍAS VIP LEGENDS
+                  </h3>
+                </RevealMask>
               </div>
 
               {/* Billing Toggle */}
@@ -1348,6 +1747,55 @@ export function HomePage({
                 );
               })}
             </div>
+
+            {/* 2026 Membership FAQ Accordion (CSS Grid-Row Interpolation) */}
+            <div className="mt-16 pt-12 border-t border-[#2e2e32]">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#a1a1aa]">
+                  2026 · DETALLES DE MEMBRESÍA
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#71717a]">
+                  PREGUNTAS FRECUENTES
+                </span>
+              </div>
+
+              <div className="divide-y divide-[#2e2e32] border-y border-[#2e2e32]">
+                {MEMBERSHIP_FAQS.map((faq, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  return (
+                    <div key={faq.q} className="py-1">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                        className="w-full py-4 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                      >
+                        <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#f4f4f5] group-hover:text-[#ffffff]">
+                          {faq.q}
+                        </span>
+                        <Plus
+                          className={`w-4 h-4 text-[#ffffff] shrink-0 transition-transform duration-300 ${
+                            isOpen ? 'rotate-45' : 'rotate-0'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <div
+                        className={`ss-accordion-grid ${
+                          isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="pb-5 pr-8 text-xs sm:text-sm text-[#a1a1aa] leading-relaxed">
+                            {faq.a}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1436,7 +1884,7 @@ export function HomePage({
               type="button"
               style={{ opacity: pfCtaOpacity, y: pfCtaY }}
               onClick={() => onOpenVisitModal('Black Legend')}
-              className="mt-10 inline-flex items-center gap-2 rounded-full border border-[#0a0a0a] px-10 py-4 text-xs font-bold uppercase tracking-[0.2em] text-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-[#ffffff] transition-colors cursor-pointer"
+              className="mt-10 inline-flex items-center gap-2 rounded-full border border-[#0a0a0a] px-10 py-4 text-xs font-bold uppercase tracking-[0.2em] text-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-[#ffffff] hover:scale-[1.03] transition-all duration-200 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               SABER MÁS & VISITA VIP
